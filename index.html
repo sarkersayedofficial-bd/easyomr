@@ -39,6 +39,18 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #23a36a55;outlin
 .big{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:var(--soft)}
 #setbar{display:flex;gap:8px;overflow-x:auto;padding:4px 0}#setbar button{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 18px;font:inherit;font-weight:800;cursor:pointer}#setbar .on{background:var(--g);color:#fff;border-color:var(--g)}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left}th{background:var(--soft)}td .sm{border:0;background:none;font-size:17px;cursor:pointer}.ab{color:var(--red);font-weight:800}
+#vw{position:fixed;inset:0;z-index:25;background:#0a1a12ee;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 10px 20px}.vb{max-width:780px;margin:auto;background:var(--card);border-radius:16px;padding:12px}.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#vc{overflow-x:auto;margin:8px 0}#vc img{width:100%;height:auto;border-radius:10px;display:block}#vc canvas{display:block;border-radius:10px;border:1px solid var(--ln)}
+.hidden{display:none!important}
+#dev{position:relative;display:flex;justify-content:center;padding:18px 12px 6px}
+.db{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:5px 16px 5px 5px;font-size:14px;color:var(--mut)}
+.db a{color:var(--g);font-weight:800;text-decoration:none}
+#dav{width:38px;height:38px;border-radius:50%;border:2px solid var(--g);padding:0;overflow:hidden;background:var(--soft);color:var(--g);font:800 16px system-ui;cursor:pointer}
+#dav img{width:100%;height:100%;object-fit:cover;display:block}
+#dpop{position:absolute;bottom:calc(100% - 8px);left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 32px));background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:0 12px 34px #0a121a40;z-index:15}
+#dpop p{margin:0 0 10px;padding-right:30px;font-size:14px}
+#dpop a{font-weight:800;color:var(--g)}
+#dpop .dx{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:15px;cursor:pointer}
+.qk{font-weight:800;color:var(--g)}#qt select{min-height:36px;min-width:118px;padding:2px 6px}
 #bd{position:fixed;inset:0;background:#0a1a12bb;z-index:20}
 #dr{position:fixed;z-index:21;top:0;bottom:0;left:0;width:min(370px,90vw);background:var(--card);overflow:auto;transform:translateX(-105%);transition:transform .22s}#dr.open{transform:none}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(125deg,#103e2d,#23a36a);color:#fff}.dh b{font-size:18px}
@@ -52,6 +64,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #23a36a55;outlin
 <header>
  <button class="ic" id="menuBtn" aria-label="মেনু খুলুন">☰</button>
  <div><h1>Easy OMR Scanner</h1><p>উত্তরমালা · AI স্ক্যান · ফলাফল · PDF ও Excel</p></div>
+<button class="ic" id="langBtn" aria-label="Language" style="margin-left:auto;font-size:13px;font-weight:800">EN</button>
 </header>
 <nav id="steps" class="hidden">
  <button data-s="exam"><i>১</i>পরীক্ষা</button><button data-s="key"><i>২</i>উত্তরমালা</button><button data-s="scan"><i>৩</i>স্ক্যান</button><button data-s="res"><i>৪</i>ফল</button>
@@ -113,9 +126,26 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #23a36a55;outlin
    <p class="help">আগের কোনো ফল বদলাবে না। নতুন রোল স্ক্যান না হওয়া পর্যন্ত অনুপস্থিত দেখাবে।</p>
    <div class="row"><button class="btn" id="xl">Excel ডাউনলোড</button><button class="btn alt" id="pdf">PDF / প্রিন্ট</button></div>
   </section>
+  <section data-p="res" class="card hidden" id="qa">
+   <h2>প্রশ্ন বিশ্লেষণ ও নম্বর সমন্বয়</h2>
+   <p class="help">কোন প্রশ্নে কতজন কোন অপশনে দাগ দিয়েছে তা দেখুন। কোনো প্রশ্ন ভুল থাকলে ডানের ঘর থেকে "সবাইকে নম্বর" বা "প্রশ্ন বাতিল" বেছে নিন, সব ফল সাথে সাথে আবার হিসাব হবে।</p>
+   <div id="qwarn"></div>
+   <div class="two"><select id="qaset" class="hidden" aria-label="সেট"></select><select id="qsort"><option value="q">প্রশ্ন ক্রমে</option><option value="hard">কঠিন প্রশ্ন আগে</option></select></div>
+   <div class="tw"><table id="qt"></table></div>
+  </section>
  </div>
 </main>
+<footer id="dev">
+ <div id="dpop" class="hidden" role="dialog" aria-label="ডেভেলপারের পরিচিতি"><button class="dx" id="ddx" aria-label="বন্ধ করুন">✕</button><p id="dbio"></p><a id="dlink" target="_blank" rel="noopener"></a></div>
+ <div class="db"><button id="dav" aria-label="ডেভেলপারের পরিচিতি দেখুন" aria-expanded="false"></button><span>Developed by <a id="dname" target="_blank" rel="noopener"></a></span></div>
+</footer>
 
+<div id="vw" class="hidden"><div class="vb">
+ <div class="vh"><b id="vt"></b><button class="btn alt sm" id="vx" aria-label="বন্ধ করুন">✕</button></div>
+ <div class="two"><button class="btn sm" id="vo">OMR Sheet</button><button class="btn sm" id="vp">Processed</button></div>
+ <div id="vc"></div>
+ <div class="row"><button class="btn alt sm" id="vprev">← আগের</button><button class="btn alt sm" id="vnext">পরের →</button><button class="btn sm" id="vdl">ছবি নামান</button></div>
+</div></div>
 <div id="bd" class="hidden"></div>
 <aside id="dr" aria-hidden="true">
  <div class="dh"><b>শিক্ষক মেনু</b><button class="ic" id="dx" aria-label="বন্ধ করুন">×</button></div>
@@ -139,20 +169,26 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #23a36a55;outlin
 
 <script>
 'use strict';
+const LK='sohoj_omr_lang';let LANG='bn';try{LANG=localStorage.getItem(LK)==='en'?'en':'bn'}catch(_){}
+const D={"মেনু খুলুন": "Open menu", "উত্তরমালা · AI স্ক্যান · ফলাফল · PDF ও Excel": "Answer key · AI scan · Results · PDF & Excel", "১": "1", "পরীক্ষা": "Exam", "২": "2", "উত্তরমালা": "Answer key", "৩": "3", "স্ক্যান": "Scan", "৪": "4", "ফল": "Results", "প্রথমে Gemini API Key দিন": "Enter your Gemini API key first", "প্রত্যেক শিক্ষক নিজের Key দেবেন। Key শুধু এই ব্রাউজারে থাকে, কারও সাথে শেয়ার হয় না। Key পাবেন এখানে:": "Each teacher uses their own key. The key stays only in this browser and is never shared. Get it here:", "— গুগল দিয়ে লগইন করে Create API key চাপুন, কপি করে নিচে বসান।": "— sign in with Google, press Create API key, copy it and paste it below.", "API Key এখানে বসান": "Paste API key here", "Key সংরক্ষণ করুন": "Save key", "নতুন পরীক্ষা": "New exam", "পরীক্ষার নাম": "Exam name", "অর্ধবার্ষিক পরীক্ষা": "Half-yearly exam", "শ্রেণি": "Class", "সপ্তম": "7th", "বিষয়": "Subject", "বিজ্ঞান": "Science", "শেষ রোল": "Last roll", "৪০": "40", "প্রশ্নের সেট আছে?": "Does the exam have question sets?", "সেট নেই": "No sets", "সেট আছে": "Has sets", "সেটের নাম কমা দিয়ে লিখুন: A, B, C": "Enter set names separated by commas: A, B, C", "একই প্রশ্নে দুইটি দাগ দিলে": "If two bubbles are marked on one question", "ভুল ধরা হবে": "Count as wrong", "একটি সঠিক থাকলে সঠিক": "Correct if one of them is right", "নেগেটিভ মার্কিং (প্রতি ভুল উত্তরে কাটা যাবে)": "Negative marking (deducted for each wrong answer)", "পরীক্ষা সংরক্ষণ করুন": "Save exam", "মোট প্রশ্ন সংখ্যা": "Total number of questions", "৩০": "30", "📷 ক্যামেরা": "📷 Camera", "🖼 গ্যালারি / PDF": "🖼 Gallery / PDF", "AI দিয়ে উত্তর বের করুন": "Extract answers with AI", "ফাইল মুছুন": "Clear files", "AI-র উত্তর নিচের ঘরে বসবে। মূল শিটের সাথে মিলিয়ে ভুল থাকলে নিজে ঠিক করুন, অথবা সব নিজেই বাছুন।": "The AI's answers will appear in the boxes below. Compare with the original sheet and fix any mistakes, or choose everything yourself.", "যাচাই করে সংরক্ষণ করুন": "Verify and save", "রোল নম্বর": "Roll number", "🖼 গ্যালারি": "🖼 Gallery", "স্ক্যান করুন": "Scan", "ছবি মুছুন": "Clear images", "AI যা পড়েছে — যাচাই করুন": "What the AI read — please verify", "হলুদ ঘরে দাগ নেই বা একাধিক দাগ আছে। ছবির সাথে মিলিয়ে ঠিক করুন।": "Yellow boxes have no mark or more than one mark. Compare with the image and fix them.", "আবার পড়ুন": "Read again", "🔍 নিখুঁত মডেলে পড়ুন": "🔍 Read with accurate model", "ফল সংরক্ষণ করুন": "Save result", "চূড়ান্ত ফলাফল": "Final results", "নেগেটিভ মার্কিং (বদলালে সব ফল আবার হিসাব হবে)": "Negative marking (changing it recalculates all results)", "নতুন শেষ রোল দিয়ে শিক্ষার্থী বাড়ান": "Extend roll range with a new last roll", "যেমন ৪৫": "e.g. 45", "বাড়ান": "Extend", "আগের কোনো ফল বদলাবে না। নতুন রোল স্ক্যান না হওয়া পর্যন্ত অনুপস্থিত দেখাবে।": "Existing results will not change. New rolls show as absent until scanned.", "Excel ডাউনলোড": "Download Excel", "PDF / প্রিন্ট": "PDF / Print", "ডেভেলপারের পরিচিতি": "Developer info", "বন্ধ করুন": "Close", "ডেভেলপারের পরিচিতি দেখুন": "View developer info", "← আগের": "← Previous", "পরের →": "Next →", "ছবি নামান": "Download image", "শিক্ষক মেনু": "Teacher menu", "⚙ সেটিংস": "⚙ Settings", "নতুন API Key": "New API key", "Key সংরক্ষণ / পরিবর্তন": "Save / change key", "Key টেস্ট": "Test key", "Key মুছুন": "Delete key", "AI মডেল (সব ফ্রি; উপরেরটি সবচেয়ে দ্রুত)": "AI model (all free; the top one is fastest)", "ধীর বা ব্যস্ত লাগলে উপরের দিকের মডেল বেছে নিন। প্রতি স্ক্যানের পর সময় দেখানো হয়।": "If it feels slow or busy, pick a model higher in the list. The time taken is shown after each scan.", "ছবি এনহান্স (ছায়া ও আলো ঠিক করে)": "Image enhancement (fixes shadows and lighting)", "ছবিতে ছায়া বা কম আলো থাকলে কাজে দেয়। হালকা পেন্সিলের দাগ ঠিকমতো না ধরলে বন্ধ করে দেখুন।": "Helps when a photo has shadows or low light. If faint pencil marks are missed, turn it off and compare.", "অটো ফলব্যাক": "Auto fallback", "মডেল ব্যস্ত, কোটা শেষ বা ১২ সেকেন্ডের বেশি দেরি হলে পরের দ্রুত মডেলে চেষ্টা করে। Key ভুল বা ছবি খারাপ হলে করে না। বিকল্প মডেলে পড়া শিটে ⚠ দেখায়।": "If a model is busy, out of quota, or takes more than 12 seconds, the next fast model is tried. It does not fall back for a wrong key or a bad image. Sheets read by a fallback model show ⚠.", "আগের পরীক্ষা": "Previous exams", "নাম, শ্রেণি বা বিষয় খুঁজুন": "Search by name, class or subject", "ব্যাকআপ নামান": "Download backup", "ব্যাকআপ ফেরান": "Restore backup", "ব্রাউজারের ডেটা মুছলে সব হারাবে, তাই মাঝে মাঝে ব্যাকআপ নিন। API Key ব্যাকআপে থাকে না।": "Clearing browser data erases everything, so take a backup now and then. The API key is not included in backups.", "⚡ Gemini 3.5 Flash-Lite — সবচেয়ে দ্রুত": "⚡ Gemini 3.5 Flash-Lite — fastest", "Gemini 3.1 Flash-Lite — দ্রুত": "Gemini 3.1 Flash-Lite — fast", "Gemini 2.5 Flash-Lite — দ্রুত (পুরোনো)": "Gemini 2.5 Flash-Lite — fast (older)", "Gemini 3.6 Flash — মাঝারি": "Gemini 3.6 Flash — medium", "Gemini 3.8 Flash — সবচেয়ে সঠিক, ধীর": "Gemini 3.8 Flash — most accurate, slower", "Gemma 4 26B — পরীক্ষামূলক": "Gemma 4 26B — experimental", "Gemma 4 31B — পরীক্ষামূলক, ধীর": "Gemma 4 31B — experimental, slower", "ব্রাউজারের স্টোরেজ পূর্ণ। পুরোনো পরীক্ষা মুছুন বা ব্যাকআপ নিন।": "Browser storage is full. Delete old exams or take a backup.", "মডেলটি সময়মতো উত্তর দেয়নি।": "The model did not respond in time.", "Gemini-র সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন এবং সাইটটি HTTPS-এ খুলুন।": "Could not connect to Gemini. Check your internet and open the site over HTTPS.", "কোটা বা রেট লিমিট শেষ, একটু পরে চেষ্টা করুন:": "Quota or rate limit reached. Try again in a moment:", "মডেলটি এখন ব্যস্ত। মেনু → সেটিংস থেকে অন্য মডেল বেছে নিন:": "This model is busy right now. Choose another model from Menu → Settings:", "API Key ঠিক নয় বা অনুমতি নেই:": "The API key is wrong or not permitted:", "মডেলটি পাওয়া যায়নি, অন্য মডেল বেছে নিন:": "Model not found. Choose another model:", "Gemini সমস্যা:": "Gemini problem:", "AI কোনো উত্তর দেয়নি। আবার চেষ্টা করুন বা অন্য মডেল নিন।": "The AI gave no answer. Try again or pick another model.", "আগে API Key দিন (মেনু → সেটিংস)।": "Enter your API key first (Menu → Settings).", "লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন।": "Could not load the library. Check your internet.", "শুধু ছবি বা PDF দেওয়া যাবে।": "Only images or PDFs are allowed.", "আগে পরীক্ষা তৈরি করুন অথবা মেনু থেকে খুলুন।": "Create an exam first, or open one from the menu.", "চলমান পরীক্ষা:": "Current exam:", "(নতুন তৈরি করলে এটি ইতিহাসে থেকে যাবে)": "(if you create a new one, this stays in history)", "সেট": "Set", "Key সংরক্ষিত আছে: ••••": "Key saved: ••••", "কোনো API Key নেই।": "No API key.", "নেই (০)": "None (0)", "০.২৫ (¼)": "0.25 (¼)", "০.৩৩ (⅓)": "0.33 (⅓)", "০.৫ (½)": "0.5 (½)", "১ (পূর্ণ নম্বর)": "1 (full mark)", "০ (নেগেটিভ নেই)": "0 (no negative marking)", "একটি সঠিক থাকলে সঠিক, নইলে ভুল": "Correct if one of them is right, otherwise wrong", "ভুল": "Wrong", "সঠিক +১, ভুল {0}, ফাঁকা ০, একই প্রশ্নে দুই দাগ: {1}": "Correct +1, wrong {0}, blank 0, two marks on one question: {1}", "নিয়ম:": "Rule:", "পরীক্ষার নাম, শ্রেণি, বিষয় ও শেষ রোল (১–৫০০) দিন।": "Enter the exam name, class, subject and last roll (1–500).", "অন্তত একটি সেটের নাম লিখুন।": "Enter at least one set name.", "পরীক্ষা সংরক্ষিত হয়েছে। এবার উত্তরমালা দিন।": "Exam saved. Now add the answer key.", "প্রশ্ন": "Question", "একক সেট": "Single set", "— উত্তরমালা": "— Answer key", "আগে মোট প্রশ্ন সংখ্যা লিখুন।": "Enter the total number of questions first.", "উত্তরমালার ছবি বা PDF দিন।": "Add an answer-key image or PDF.", "AI উত্তরমালা পড়ছে…": "The AI is reading the answer key…", "{0}/{1}টি উত্তর বসেছে। মূল শিটের সাথে মিলিয়ে সংরক্ষণ করুন।": "{0}/{1} answers filled in. Compare with the original sheet and save.", "কোনো উত্তর শনাক্ত হয়নি। পরিষ্কার ছবি দিন।": "No answers were detected. Please use a clearer image.", "নেগেটিভ মার্কিং বদলেছে, সব ফল আবার হিসাব হয়েছে।": "Negative marking changed; all results were recalculated.", "সব প্রশ্নের উত্তর বাছুন।": "Select an answer for every question.", "উত্তরমালা সংরক্ষিত হয়েছে। আগের ফল (যদি থাকে) নতুন উত্তরমালা দিয়ে আবার হিসাব হয়েছে।": "Answer key saved. Existing results (if any) were recalculated with it.", "— OMR স্ক্যান": "— OMR scan", "আগে এই সেটের উত্তরমালা সংরক্ষণ করুন (ধাপ ২)।": "Save this set's answer key first (step 2).", "{0}টি ছবি অপেক্ষায়। প্রথম ছবিটি এই রোলের।": "{0} images waiting. The first image is for this roll.", "এক বা একাধিক OMR ছবি যোগ করুন।": "Add one or more OMR images.", "রোল ১ থেকে {0}-এর মধ্যে দিন।": "Enter a roll between 1 and {0}.", "আগে এই সেটের উত্তরমালা সংরক্ষণ করুন।": "Save this set's answer key first.", "OMR ছবি যোগ করুন।": "Add an OMR image.", "স্ক্যান হচ্ছে…": "Scanning…", "উত্তর শনাক্ত হয়নি। সোজা ও পরিষ্কার ছবি দিন।": "No answers detected. Please use a straight, clear image.", "⚠ মূল মডেল ব্যস্ত ছিল, তাই": "⚠ The main model was busy, so", "দিয়ে পড়া হয়েছে। সব দাগ ভালো করে মিলিয়ে নিন।": "was used to read this sheet. Check all marks carefully.", "⚠ বিকল্প মডেল ব্যবহার হয়েছে।": "⚠ A fallback model was used.", "✓ {0} সেকেন্ডে পড়া হয়েছে।{1} যাচাই করে সংরক্ষণ করুন।": "✓ Read in {0} seconds.{1} Verify and save.", "রোল {0}: {1}/{2} সংরক্ষিত।": "Roll {0}: {1}/{2} saved.", "উপস্থিত": "Present", "অনুপস্থিত": "Absent", "বিকল্প মডেলে পড়া হয়েছে, আবার মিলিয়ে নিন।": "Read by a fallback model, please double-check.", "জন · গড়": "students · avg", "সর্বোচ্চ": "max", "মার্কিং:": "Marking:", "নতুন": "New", "টি ফল যোগ হয়েছে। আপডেট রিপোর্ট পেতে PDF বা Excel আবার নামান।": " results added. Download the PDF or Excel again for an updated report.", "সঠিক/ভুল": "Correct/Wrong", "রোল": "Roll", "নম্বর": "Marks", "দেখুন": "View", "নম্বর বদলান": "Edit marks", "মুছুন": "Delete", "রোল {0}-এর ফল মুছবেন?": "Delete the result of roll {0}?", "রোল {0}: প্রাপ্ত নম্বর (মোট {1})": "Roll {0}: marks obtained (out of {1})", "{0} থেকে {1}-এর মধ্যে দিন।": "Enter a value from {0} to {1}.", "বর্তমান {0}-এর চেয়ে বড় (সর্বোচ্চ ৫০০) রোল দিন।": "Enter a roll larger than the current {0} (max 500).", "রোল সীমা বাড়ানো হয়েছে। আগের ফল অক্ষত আছে।": "Roll range extended. Existing results are unchanged.", "সঠিক": "Correct", "ফাঁকা": "Blank", "প্রাপ্ত নম্বর": "Marks obtained", "মোট নম্বর": "Total marks", "অবস্থা": "Status", "ফলাফল": "Results", "এই সাইটের জন্য পপ-আপ অনুমতি দিন।": "Please allow pop-ups for this site.", "এই ফলের উত্তর-তথ্য সংরক্ষিত নেই।": "The answer data for this result was not saved.", "{0} · শ্রেণি {1} · {2}": "{0} · Class {1} · {2}", "রোল {0} · সেট {1} · {2}/{3}": "Roll {0} · Set {1} · {2}/{3}", "এই রোলের OMR ছবি সংরক্ষিত নেই। শুধু এই আপডেটের পরে স্ক্যান করা শিটের ছবি এই ডিভাইসে থাকে।": "This roll's OMR image was not saved. Sheet images are stored on this device only for sheets scanned after this update.", "ডাউনলোডের মতো ছবি নেই।": "Nothing to download.", "মডেল বদলানো হয়েছে।": "Model changed.", "ছবি এনহান্স": "Image enhancement", "চালু": "on", "বন্ধ": "off", "API Key লিখুন।": "Enter an API key.", "Key সংরক্ষিত হয়েছে।": "Key saved.", "নতুন Key লিখুন।": "Enter a new key.", "এই ব্রাউজার থেকে API Key মুছে ফেলবেন?": "Delete the API key from this browser?", "Key মুছে ফেলা হয়েছে।": "Key deleted.", "✓ Key ঠিক আছে।": "✓ The key works.", "খুলুন": "Open", "কোনো পরীক্ষা পাওয়া যায়নি।": "No exams found.", "” খোলা হয়েছে। আগের ফল অক্ষত আছে।": "” opened. Existing results are intact.", "এই পরীক্ষার সব ফল মুছে যাবে। নিশ্চিত?": "All results of this exam will be deleted. Are you sure?", "ব্যাকআপ যোগ হয়েছে।": "Backup added.", "ব্যাকআপ ফাইলটি ঠিক নয়।": "The backup file is not valid.", "আমি N M Abu Sayed Sarker, ঢাকার একজন শিক্ষার্থী। শখের বশে ছোট ছোট ওয়েব টুল বানাই, যা দৈনন্দিন সমস্যার সহজ সমাধান দেয়। অনলাইন কমিউনিটি সামলাই, শিক্ষার্থীদের অনুপ্রেরণা নিয়ে কথা বলি, আর মাঝে মাঝে কবিতা-গল্প লিখি। শিক্ষকদের কাজ সহজ করতে বানিয়েছি এই OMR স্ক্যানার।": "I'm N M Abu Sayed Sarker, a student from Dhaka. As a hobby I build small web tools that offer simple fixes to everyday problems. I help run online communities, talk with students about staying motivated, and now and then write poems and short stories. I built this OMR scanner to make teachers' work easier.", "পোর্টফোলিও দেখুন →": "View portfolio →", "একক": "Single", "প্রশ্ন বিশ্লেষণ ও নম্বর সমন্বয়": "Question analysis & mark adjustment", "কোন প্রশ্নে কতজন কোন অপশনে দাগ দিয়েছে তা দেখুন। কোনো প্রশ্ন ভুল থাকলে ডানের ঘর থেকে \"সবাইকে নম্বর\" বা \"প্রশ্ন বাতিল\" বেছে নিন, সব ফল সাথে সাথে আবার হিসাব হবে।": "See how many students marked each option for every question. If a question is wrong, choose \"Full marks for all\" or \"Cancel question\" in the last column; all results are recalculated instantly.", "প্রশ্ন ক্রমে": "In question order", "কঠিন প্রশ্ন আগে": "Hardest first", "উত্তর": "Key", "স্বাভাবিক": "Normal", "সবাইকে নম্বর": "Full marks for all", "প্রশ্ন বাতিল": "Cancel question", "বাতিল": "Cancelled", "বেশিরভাগ শিক্ষার্থী একই ভুল অপশনে দাগ দিয়েছে। উত্তরমালা ভুল হতে পারে, আবার মিলিয়ে নিন।": "Most students marked the same wrong option. The answer key may be wrong; please double-check.", "কঠিন প্রশ্ন (৩০%-এর কম সঠিক):": "Hard questions (under 30% correct):", "বিশ্লেষণের জন্য অন্তত ৫টি ফল দরকার।": "At least 5 results are needed for analysis.", "প্রশ্ন {0}-এর সমন্বয় প্রয়োগ হয়েছে, সব ফল আবার হিসাব হয়েছে।": "Adjustment applied to question {0}; all results were recalculated.", "সমন্বয়:": "Adjustments:"};
+function T(s,...v){const tg=Array.isArray(s),back=()=>tg?s.reduce((a,x,i)=>a+v[i-1]+x):s;if(LANG!=='en')return back();
+ const k=tg?s.reduce((a,x,i)=>a+'{'+(i-1)+'}'+x):s,m=k.match(/^(\s*)([\s\S]*?)(\s*)$/),e=D[m[2]];
+ return e==null?back():m[1]+(tg?e.replace(/\{(\d+)\}/g,(_,i)=>v[i]):e)+m[3]}
+const sn=x=>x==='একক'?T('একক'):x; // set name 'একক' is stored data; only its display is translated
 const $=i=>document.getElementById(i);
 const KEY='sohoj_omr_gemini_key',MODEL='sohoj_omr_model_v2',HK='sohoj_omr_teacher_exam_history_v1';
 // [id, label, thinkingConfig] — fastest first. Thinking is kept minimal because OMR reading needs no reasoning.
-const MODELS=[['gemini-3.5-flash-lite','⚡ Gemini 3.5 Flash-Lite — সবচেয়ে দ্রুত',{thinkingLevel:'minimal'}],
-['gemini-3.1-flash-lite','Gemini 3.1 Flash-Lite — দ্রুত',{thinkingLevel:'minimal'}],
-['gemini-2.5-flash-lite','Gemini 2.5 Flash-Lite — দ্রুত (পুরোনো)',{thinkingBudget:0}],
-['gemini-3.6-flash','Gemini 3.6 Flash — মাঝারি',{thinkingLevel:'low'}],
-['gemini-3.8-flash','Gemini 3.8 Flash — সবচেয়ে সঠিক, ধীর',{thinkingLevel:'low'}],
-['gemma-4-26b-a4b-it','Gemma 4 26B — পরীক্ষামূলক',null],
-['gemma-4-31b-it','Gemma 4 31B — পরীক্ষামূলক, ধীর',null]];
+const MODELS=[['gemini-3.5-flash-lite',T`⚡ Gemini 3.5 Flash-Lite — সবচেয়ে দ্রুত`,{thinkingLevel:'minimal'}],
+['gemini-3.1-flash-lite',T`Gemini 3.1 Flash-Lite — দ্রুত`,{thinkingLevel:'minimal'}],
+['gemini-2.5-flash-lite',T`Gemini 2.5 Flash-Lite — দ্রুত (পুরোনো)`,{thinkingBudget:0}],
+['gemini-3.6-flash',T`Gemini 3.6 Flash — মাঝারি`,{thinkingLevel:'low'}],
+['gemini-3.8-flash',T`Gemini 3.8 Flash — সবচেয়ে সঠিক, ধীর`,{thinkingLevel:'low'}],
+['gemma-4-26b-a4b-it',T`Gemma 4 26B — পরীক্ষামূলক`,null],
+['gemma-4-31b-it',T`Gemma 4 31B — পরীক্ষামূলক, ধীর`,null]];
 const DEF=MODELS[0][0];
 const curModel=()=>{const v=ls.get(MODEL,DEF);return MODELS.some(m=>m[0]===v)?v:DEF};
 const fmt=n=>bn(Number.isInteger(n)?n:(+n).toFixed(2).replace(/\.?0+$/,''));
-const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const bn=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(_){return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch(_){return false}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
 const apiKey=()=>ls.get(KEY,'');
@@ -165,9 +201,9 @@ let tt;function toast(m,t=''){const e=$('toast');e.textContent=m;e.className='sh
 /* ---------- storage ---------- */
 const hist=()=>{try{const l=JSON.parse(ls.get(HK,'[]'));return Array.isArray(l)?l:[]}catch(_){return[]}};
 function norm(r){const e=r.exam||r,res={};for(const[k,v]of Object.entries(r.results||{}))res[v.roll||k.split('::').pop()]=v;
- return{id:r.id,name:e.name,cls:e.className||e.cls,subject:e.subject,count:e.count,sets:e.sets||['একক'],rule:e.doubleRule||e.rule||'wrong',neg:+e.neg||0,keys:r.keys||{},results:res}}
+ return{id:r.id,name:e.name,cls:e.className||e.cls,subject:e.subject,count:e.count,sets:e.sets||['একক'],rule:e.doubleRule||e.rule||'wrong',neg:+e.neg||0,adj:r.adj||{},keys:r.keys||{},results:res}}
 function save(){if(!S)return;const l=hist(),r={...S,updatedAt:Date.now()},i=l.findIndex(x=>x.id===S.id);i>=0?l[i]=r:l.unshift(r);
- if(!ls.set(HK,JSON.stringify(l)))toast('ব্রাউজারের স্টোরেজ পূর্ণ। পুরোনো পরীক্ষা মুছুন বা ব্যাকআপ নিন।','err');renderHist()}
+ if(!ls.set(HK,JSON.stringify(l)))toast(T`ব্রাউজারের স্টোরেজ পূর্ণ। পুরোনো পরীক্ষা মুছুন বা ব্যাকআপ নিন।`,'err');renderHist()}
 
 /* ---------- Gemini ---------- */
 function parseAns(t,n){const o={};String(t||'').split(/[\s,;]+/).forEach(x=>{const m=x.match(/^(\d+)[:.)]?([A-Da-d]*|-)$/);
@@ -181,18 +217,18 @@ async function call(id,prompt,imgs,hasNext){
  for(let a=0;a<3;a++){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),hasNext?12000:45000);
   try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey()},body:JSON.stringify(body),signal:ac.signal});d=await r.json().catch(()=>({}))}
-  catch(e){clearTimeout(to);const slow=e.name==='AbortError',er=Error(slow?'মডেলটি সময়মতো উত্তর দেয়নি।':'Gemini-র সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন এবং সাইটটি HTTPS-এ খুলুন।');er.retry=slow;throw er}
+  catch(e){clearTimeout(to);const slow=e.name==='AbortError',er=Error(slow?T`মডেলটি সময়মতো উত্তর দেয়নি।`:T`Gemini-র সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন এবং সাইটটি HTTPS-এ খুলুন।`);er.retry=slow;throw er}
   clearTimeout(to);
   if(r.status===400&&gc.thinkingConfig&&/think/i.test(d.error?.message||'')){delete gc.thinkingConfig;continue}
   if((r.status===429||r.status===503)&&!hasNext&&a<2){await new Promise(z=>setTimeout(z,1500*(a+1)));continue}
   break}
  if(!r.ok){const msg=d.error?.message||('HTTP '+r.status);
-  const er=Error(r.status===429?'কোটা বা রেট লিমিট শেষ, একটু পরে চেষ্টা করুন: '+msg:r.status===503?'মডেলটি এখন ব্যস্ত। মেনু → সেটিংস থেকে অন্য মডেল বেছে নিন: '+msg:(r.status===401||r.status===403||/API key/i.test(msg))?'API Key ঠিক নয় বা অনুমতি নেই: '+msg:r.status===404?'মডেলটি পাওয়া যায়নি, অন্য মডেল বেছে নিন: '+msg:'Gemini সমস্যা: '+msg);
+  const er=Error(r.status===429?T`কোটা বা রেট লিমিট শেষ, একটু পরে চেষ্টা করুন: `+msg:r.status===503?T`মডেলটি এখন ব্যস্ত। মেনু → সেটিংস থেকে অন্য মডেল বেছে নিন: `+msg:(r.status===401||r.status===403||/API key/i.test(msg))?T`API Key ঠিক নয় বা অনুমতি নেই: `+msg:r.status===404?T`মডেলটি পাওয়া যায়নি, অন্য মডেল বেছে নিন: `+msg:T`Gemini সমস্যা: `+msg);
   er.retry=r.status===429||r.status===503;throw er}
  const t=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
- if(!t)throw Error('AI কোনো উত্তর দেয়নি। আবার চেষ্টা করুন বা অন্য মডেল নিন।');return t}
+ if(!t)throw Error(T`AI কোনো উত্তর দেয়নি। আবার চেষ্টা করুন বা অন্য মডেল নিন।`);return t}
 async function gemRun(prompt,imgs,mid){ // fallback only for busy / limit / too-slow; never for wrong key or bad image
- if(!apiKey())throw Error('আগে API Key দিন (মেনু → সেটিংস)।');
+ if(!apiKey())throw Error(T`আগে API Key দিন (মেনু → সেটিংস)।`);
  const chain=mid?[mid,'gemini-3.6-flash']:[curModel(),...FB],ids=fbOn()?[...new Set(chain)]:[chain[0]];let err;
  for(let i=0;i<ids.length;i++){
   try{return{t:await call(ids[i],prompt,imgs,i<ids.length-1),model:ids[i],fb:i>0}}
@@ -202,7 +238,7 @@ const gem=async(p,i,m)=>(await gemRun(p,i,m)).t;
 
 /* ---------- files → images (resized, so uploads are fast and cheap) ---------- */
 const LIBS={pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}],xlsx:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']};
-const lib=n=>LIBS[n].p||(LIBS[n].p=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIBS[n][0];s.onload=()=>{LIBS[n][1]?.();ok()};s.onerror=()=>{LIBS[n].p=0;no(Error('লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন।'))};document.head.appendChild(s)}));
+const lib=n=>LIBS[n].p||(LIBS[n].p=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIBS[n][0];s.onload=()=>{LIBS[n][1]?.();ok()};s.onerror=()=>{LIBS[n].p=0;no(Error(T`লাইব্রেরি লোড হয়নি, ইন্টারনেট দেখুন।`))};document.head.appendChild(s)}));
 const jpg=c=>c.toDataURL('image/jpeg',.8).split(',')[1];
 function flatten(c){ // evens out shadows & lighting, keeps dark marks dark
  const w=c.width,h=c.height,x=c.getContext('2d'),sw=Math.max(8,Math.round(w/24)),sh=Math.max(8,Math.round(h/24)),s=document.createElement('canvas');
@@ -218,7 +254,7 @@ const toImgs=f=>{if(!imc.has(f))imc.set(f,toImgs0(f).catch(e=>{imc.delete(f);thr
 async function toImgs0(f){
  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){await lib('pdf');const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,o=[];
   for(let p=1;p<=Math.min(pdf.numPages,12);p++){const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;o.push(jpg(c))}return o}
- if(!f.type.startsWith('image/'))throw Error('শুধু ছবি বা PDF দেওয়া যাবে।');
+ if(!f.type.startsWith('image/'))throw Error(T`শুধু ছবি বা PDF দেওয়া যাবে।`);
  const b=await createImageBitmap(f),sc=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');
  c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);c.getContext('2d').drawImage(b,0,0,c.width,c.height);if(ls.get('sohoj_omr_enh','1')==='1')flatten(c);return[jpg(c)]}
 function prev(id,fs){const box=$(id);box.innerHTML='';fs.forEach((f,i)=>{const d=document.createElement('div');d.className='th';
@@ -226,136 +262,207 @@ function prev(id,fs){const box=$(id);box.innerHTML='';fs.forEach((f,i)=>{const d
  const s=document.createElement('div');s.textContent=(i+1)+'. '+f.name;d.appendChild(s);box.appendChild(d)})}
 
 /* ---------- navigation ---------- */
-function go(s){if(s!=='exam'&&!S){toast('আগে পরীক্ষা তৈরি করুন অথবা মেনু থেকে খুলুন।','err');return}
+function go(s){if(s!=='exam'&&!S){toast(T`আগে পরীক্ষা তৈরি করুন অথবা মেনু থেকে খুলুন।`,'err');return}
  ui.step=s;document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('hidden',p.dataset.p!==s));
  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));render();scrollTo(0,0)}
-function render(){renderSets();if(ui.step==='exam')$('cur').textContent=S?'চলমান পরীক্ষা: '+S.name+' (নতুন তৈরি করলে এটি ইতিহাসে থেকে যাবে)':'';
+function render(){renderSets();if(ui.step==='exam')$('cur').textContent=S?T`চলমান পরীক্ষা: `+S.name+T` (নতুন তৈরি করলে এটি ইতিহাসে থেকে যাবে)`:'';
  else if(ui.step==='key')renderKey();else if(ui.step==='scan')renderScan();else renderRes()}
 function renderSets(){const bar=$('setbar'),show=S&&S.sets.length>1&&(ui.step==='key'||ui.step==='scan');bar.classList.toggle('hidden',!show);
- if(show)bar.innerHTML=S.sets.map(x=>`<button data-set="${esc(x)}" class="${x===ui.set?'on':''}">সেট ${esc(x)}</button>`).join('')}
+ if(show)bar.innerHTML=S.sets.map(x=>`<button data-set="${esc(x)}" class="${x===ui.set?'on':''}">${T('সেট ')}${esc(x)}</button>`).join('')}
 $('setbar').onclick=e=>{const b=e.target.closest('[data-set]');if(!b)return;ui.set=b.dataset.set;ui.pending=null;$('srev').classList.add('hidden');render()};
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
 
 function boot(){const k=!!apiKey();$('gate').classList.toggle('hidden',k);$('app').classList.toggle('hidden',!k);$('steps').classList.toggle('hidden',!k);
- $('ki').textContent=k?'Key সংরক্ষিত আছে: ••••'+apiKey().slice(-4):'কোনো API Key নেই।';$('dk').classList.toggle('hidden',!k)}
+ $('ki').textContent=k?T`Key সংরক্ষিত আছে: ••••`+apiKey().slice(-4):T`কোনো API Key নেই।`;$('dk').classList.toggle('hidden',!k)}
 
 /* ---------- 1. exam ---------- */
 document.querySelectorAll('[name=sm]').forEach(r=>r.onchange=()=>$('setsBox').classList.toggle('hidden',document.querySelector('[name=sm]:checked').value!=='y'));
-const NEGS=[['0','নেই (০)'],['0.25','০.২৫ (¼)'],[String(1/3),'০.৩৩ (⅓)'],['0.5','০.৫ (½)'],['1','১ (পূর্ণ নম্বর)']];
+const NEGS=[['0',T`নেই (০)`],['0.25',T`০.২৫ (¼)`],[String(1/3),T`০.৩৩ (⅓)`],['0.5',T`০.৫ (½)`],['1',T`১ (পূর্ণ নম্বর)`]];
 ['eneg','rneg'].forEach(id=>$(id).innerHTML=NEGS.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''));
-const ruleTxt=(neg,rule)=>`সঠিক +১, ভুল ${neg?'−'+fmt(neg):'০ (নেগেটিভ নেই)'}, ফাঁকা ০, একই প্রশ্নে দুই দাগ: ${rule==='one'?'একটি সঠিক থাকলে সঠিক, নইলে ভুল':'ভুল'}`;
-const showRule=()=>{$('mrule').textContent='নিয়ম: '+ruleTxt(+$('eneg').value,document.querySelector('[name=dr]:checked').value)};
+const ruleTxt=(neg,rule)=>T`সঠিক +১, ভুল ${neg?'−'+fmt(neg):T`০ (নেগেটিভ নেই)`}, ফাঁকা ০, একই প্রশ্নে দুই দাগ: ${rule==='one'?T`একটি সঠিক থাকলে সঠিক, নইলে ভুল`:T`ভুল`}`;
+const showRule=()=>{$('mrule').textContent=T`নিয়ম: `+ruleTxt(+$('eneg').value,document.querySelector('[name=dr]:checked').value)};
 $('eneg').onchange=showRule;document.querySelectorAll('[name=dr]').forEach(r=>r.onchange=showRule);showRule();
 $('mkExam').onclick=()=>{
  const name=$('en').value.trim(),cls=$('ec').value.trim(),subject=$('es').value.trim(),n=+$('ecount').value,multi=document.querySelector('[name=sm]:checked').value==='y';
- if(!name||!cls||!subject||!Number.isInteger(n)||n<1||n>500)return toast('পরীক্ষার নাম, শ্রেণি, বিষয় ও শেষ রোল (১–৫০০) দিন।','err');
+ if(!name||!cls||!subject||!Number.isInteger(n)||n<1||n>500)return toast(T`পরীক্ষার নাম, শ্রেণি, বিষয় ও শেষ রোল (১–৫০০) দিন।`,'err');
  const sets=multi?[...new Set($('esets').value.split(/[,\s،]+/).map(x=>x.trim()).filter(Boolean))]:['একক'];
- if(!sets.length)return toast('অন্তত একটি সেটের নাম লিখুন।','err');
- S={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name,cls,subject,count:n,sets,rule:document.querySelector('[name=dr]:checked').value,neg:+$('eneg').value,keys:{},results:{}};
- ui.set=sets[0];ui.kf={};ui.q=[];ui.pending=null;ui.fresh=0;$('roll').value='';$('qn').value='';save();go('key');toast('পরীক্ষা সংরক্ষিত হয়েছে। এবার উত্তরমালা দিন।','ok')};
+ if(!sets.length)return toast(T`অন্তত একটি সেটের নাম লিখুন।`,'err');
+ S={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name,cls,subject,count:n,sets,rule:document.querySelector('[name=dr]:checked').value,neg:+$('eneg').value,keys:{},adj:{},results:{}};
+ ui.set=sets[0];ui.kf={};ui.q=[];ui.pending=null;ui.fresh=0;$('roll').value='';$('qn').value='';save();go('key');toast(T`পরীক্ষা সংরক্ষিত হয়েছে। এবার উত্তরমালা দিন।`,'ok')};
 
 /* ---------- 2. answer key ---------- */
 const keyVals=()=>[...document.querySelectorAll('#kgrid select')].map(s=>s.value);
-function grid(vals){const n=+$('qn').value||0;$('kgrid').innerHTML=Array.from({length:Math.min(n,300)},(_,i)=>`<div class="ki"><b>প্রশ্ন ${bn(i+1)}</b><select data-q="${i+1}"><option value="">—</option>${['A','B','C','D'].map(o=>`<option${vals[i]===o?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
-function renderKey(){const k=S.keys[ui.set];$('kt').textContent=(ui.set==='একক'?'একক সেট':'সেট '+ui.set)+' — উত্তরমালা'+(k?' ✓':'');
+function grid(vals){const n=+$('qn').value||0;$('kgrid').innerHTML=Array.from({length:Math.min(n,300)},(_,i)=>`<div class="ki"><b>${T('প্রশ্ন ')}${bn(i+1)}</b><select data-q="${i+1}"><option value="">—</option>${['A','B','C','D'].map(o=>`<option${vals[i]===o?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
+function renderKey(){const k=S.keys[ui.set];$('kt').textContent=(ui.set==='একক'?T`একক সেট`:T`সেট `+ui.set)+T` — উত্তরমালা`+(k?' ✓':'');
  if(k)$('qn').value=k.length;grid(k||[]);prev('kprev',ui.kf[ui.set]||[])}
 $('qn').onchange=()=>grid(keyVals());
 ['kcam','kgal'].forEach(id=>$(id).onchange=e=>{(ui.kf[ui.set]??=[]).push(...e.target.files);e.target.value='';prev('kprev',ui.kf[ui.set])});
 $('kclr').onclick=()=>{ui.kf[ui.set]=[];prev('kprev',[])};
 $('kai').onclick=async()=>{const fs=ui.kf[ui.set]||[],n=+$('qn').value;
- if(!n)return toast('আগে মোট প্রশ্ন সংখ্যা লিখুন।','err');if(!fs.length)return toast('উত্তরমালার ছবি বা PDF দিন।','err');
- busy('kai',1);toast('AI উত্তরমালা পড়ছে…');
+ if(!n)return toast(T`আগে মোট প্রশ্ন সংখ্যা লিখুন।`,'err');if(!fs.length)return toast(T`উত্তরমালার ছবি বা PDF দিন।`,'err');
+ busy('kai',1);toast(T`AI উত্তরমালা পড়ছে…`);
  try{const imgs=(await Promise.all(fs.map(toImgs))).flat();
   const o=parseAns(await gem(`This is the answer key of an MCQ exam (${n} questions, options A-D). For every visible question number give the correct letter. Output ONLY tokens like "1A 2C 3B" separated by spaces. Skip unclear ones. No other text.`,imgs),n);
   const cur=keyVals();let ok=0;for(const[q,l]of Object.entries(o))if(l.length){cur[q-1]=l[0];ok++}
-  grid(cur);toast(ok?`${bn(ok)}/${bn(n)}টি উত্তর বসেছে। মূল শিটের সাথে মিলিয়ে সংরক্ষণ করুন।`:'কোনো উত্তর শনাক্ত হয়নি। পরিষ্কার ছবি দিন।',ok?'ok':'err')}
+  grid(cur);toast(ok?T`${bn(ok)}/${bn(n)}টি উত্তর বসেছে। মূল শিটের সাথে মিলিয়ে সংরক্ষণ করুন।`:T`কোনো উত্তর শনাক্ত হয়নি। পরিষ্কার ছবি দিন।`,ok?'ok':'err')}
  catch(e){toast(e.message,'err')}finally{busy('kai',0)}};
-function calc(set,ans){const k=S.keys[set];let r=0,w=0,b=0;
- k.forEach((c,i)=>{const ch=ans[i+1]||[];if(!ch.length)b++;else if((ch.length===1&&ch[0]===c)||(S.rule==='one'&&ch.includes(c)))r++;else w++});
- return{right:r,wrong:w,blank:b,score:Math.round((r-w*(S.neg||0))*100)/100,total:k.length}}
-function recalcAll(){Object.values(S.results).forEach(x=>{const k=S.keys[x.set];if(k&&x.answers&&k.length===x.total)Object.assign(x,calc(x.set,x.answers))})}
-$('rneg').onchange=()=>{S.neg=+$('rneg').value;recalcAll();save();renderRes();toast('নেগেটিভ মার্কিং বদলেছে, সব ফল আবার হিসাব হয়েছে।','ok')};
-$('ksave').onclick=()=>{const v=keyVals();if(!v.length||v.includes(''))return toast('সব প্রশ্নের উত্তর বাছুন।','err');
- S.keys[ui.set]=v;Object.values(S.results).forEach(x=>{if(x.set===ui.set&&x.total===v.length)Object.assign(x,calc(ui.set,x.answers))});
- save();renderKey();toast('উত্তরমালা সংরক্ষিত হয়েছে। আগের ফল (যদি থাকে) নতুন উত্তরমালা দিয়ে আবার হিসাব হয়েছে।','ok')};
+const isRight=(ch,c)=>(ch.length===1&&ch[0]===c)||(S.rule==='one'&&ch.includes(c));
+function calc(set,ans){const k=S.keys[set],ad=(S.adj||{})[set]||{};let r=0,w=0,b=0,t=0; // adj: 'free' = full mark for all, 'drop' = question cancelled
+ k.forEach((c,i)=>{const a=ad[i+1];if(a==='drop')return;t++;const ch=ans[i+1]||[];if(a==='free')r++;else if(!ch.length)b++;else if(isRight(ch,c))r++;else w++});
+ return{right:r,wrong:w,blank:b,score:Math.round((r-w*(S.neg||0))*100)/100,total:t}}
+function recalcAll(){Object.values(S.results).forEach(x=>{const k=S.keys[x.set];if(k&&x.answers)Object.assign(x,calc(x.set,x.answers))})}
+$('rneg').onchange=()=>{S.neg=+$('rneg').value;recalcAll();save();renderRes();toast(T`নেগেটিভ মার্কিং বদলেছে, সব ফল আবার হিসাব হয়েছে।`,'ok')};
+$('ksave').onclick=()=>{const v=keyVals();if(!v.length||v.includes(''))return toast(T`সব প্রশ্নের উত্তর বাছুন।`,'err');
+ S.keys[ui.set]=v;recalcAll();
+ save();renderKey();toast(T`উত্তরমালা সংরক্ষিত হয়েছে। আগের ফল (যদি থাকে) নতুন উত্তরমালা দিয়ে আবার হিসাব হয়েছে।`,'ok')};
 
 /* ---------- 3. scan ---------- */
 const nextRoll=r=>{for(let i=r+1;i<=S.count;i++)if(!S.results[i])return i;return''};
-function renderScan(){$('st').textContent=(ui.set==='একক'?'একক সেট':'সেট '+ui.set)+' — OMR স্ক্যান';
- const n=$('sn');n.classList.toggle('hidden',!!S.keys[ui.set]);n.textContent='আগে এই সেটের উত্তরমালা সংরক্ষণ করুন (ধাপ ২)।';
- $('sq').textContent=ui.q.length?`${bn(ui.q.length)}টি ছবি অপেক্ষায়। প্রথম ছবিটি এই রোলের।`:'এক বা একাধিক OMR ছবি যোগ করুন।';
+function renderScan(){$('st').textContent=(ui.set==='একক'?T`একক সেট`:T`সেট `+ui.set)+T` — OMR স্ক্যান`;
+ const n=$('sn');n.classList.toggle('hidden',!!S.keys[ui.set]);n.textContent=T`আগে এই সেটের উত্তরমালা সংরক্ষণ করুন (ধাপ ২)।`;
+ $('sq').textContent=ui.q.length?T`${bn(ui.q.length)}টি ছবি অপেক্ষায়। প্রথম ছবিটি এই রোলের।`:T`এক বা একাধিক OMR ছবি যোগ করুন।`;
  prev('sprev',ui.q);if(!$('roll').value)$('roll').value=nextRoll(0)}
 ['scam','sgal'].forEach(id=>$(id).onchange=e=>{ui.q.push(...e.target.files);e.target.value='';renderScan();const k=S.keys[ui.set];if(k&&ui.q[0])askScan(ui.q[0],k.length).catch(()=>{})});
 $('sclr').onclick=()=>{ui.q=[];ui.pending=null;$('srev').classList.add('hidden');renderScan()};
 function showRev(f){const key=S.keys[ui.pending.set],sel=ui.pending.sel;$('srev').classList.remove('hidden');$('simg').src=URL.createObjectURL(f);
- $('sgrid').innerHTML=key.map((_,i)=>{const q=i+1,s=sel[q]||[];return `<div class="ki${s.length!==1?' warn':''}"><b>প্রশ্ন ${bn(q)}</b><div class="opts">${['A','B','C','D'].map(o=>`<label><input type="checkbox" data-q="${q}" value="${o}"${s.includes(o)?' checked':''}>${o}</label>`).join('')}</div></div>`}).join('')}
+ $('sgrid').innerHTML=key.map((_,i)=>{const q=i+1,s=sel[q]||[];return `<div class="ki${s.length!==1?' warn':''}"><b>${T('প্রশ্ন ')}${bn(q)}</b><div class="opts">${['A','B','C','D'].map(o=>`<label><input type="checkbox" data-q="${q}" value="${o}"${s.includes(o)?' checked':''}>${o}</label>`).join('')}</div></div>`}).join('')}
 $('sgrid').onchange=e=>{const d=e.target.closest('.ki');if(d)d.classList.toggle('warn',d.querySelectorAll('input:checked').length!==1)};
 let rdc=new WeakMap(); // file -> {n,p}: AI reading that already started (so Scan feels instant)
 const askScan=(f,n,mid)=>{const c=rdc.get(f);if(c&&c.n===n&&c.m===mid)return c.p;
  const p=(async()=>{const r=await gemRun(`OMR answer sheet with ${n} MCQ questions, options A-D. For each question number list the filled bubble letters. Only clearly filled bubbles count. Output ONLY tokens like "1A 2C 3- 4AC" separated by spaces: question number then filled letters, or "-" if none. No other text.`,await toImgs(f),mid);return{sel:parseAns(r.t,n),model:r.model,fb:r.fb}})();
  p.catch(()=>rdc.delete(f));rdc.set(f,{n,p,m:mid});return p};
 async function scan(force){const roll=+$('roll').value,key=S.keys[ui.set],f=ui.q[0];
- if(!Number.isInteger(roll)||roll<1||roll>S.count)return toast(`রোল ১ থেকে ${bn(S.count)}-এর মধ্যে দিন।`,'err');
- if(!key)return toast('আগে এই সেটের উত্তরমালা সংরক্ষণ করুন।','err');if(!f)return toast('OMR ছবি যোগ করুন।','err');
+ if(!Number.isInteger(roll)||roll<1||roll>S.count)return toast(T`রোল ১ থেকে ${bn(S.count)}-এর মধ্যে দিন।`,'err');
+ if(!key)return toast(T`আগে এই সেটের উত্তরমালা সংরক্ষণ করুন।`,'err');if(!f)return toast(T`OMR ছবি যোগ করুন।`,'err');
  const mid=force==='best'?'gemini-3.8-flash':undefined;if(force)rdc.delete(f);
- busy('sgo',1);busy('sre',1);busy('sbest',1);const t0=performance.now();toast('স্ক্যান হচ্ছে…');
+ busy('sgo',1);busy('sre',1);busy('sbest',1);const t0=performance.now();toast(T`স্ক্যান হচ্ছে…`);
  try{const rd=await askScan(f,key.length,mid),sel=rd.sel;
-  if(!Object.keys(sel).length)throw Error('উত্তর শনাক্ত হয়নি। সোজা ও পরিষ্কার ছবি দিন।');
-  ui.pending={roll,set:ui.set,sel,model:rd.model,fb:rd.fb};showRev(f);$('fbn').classList.toggle('hidden',!rd.fb);$('fbn').textContent='⚠ মূল মডেল ব্যস্ত ছিল, তাই '+rd.model+' দিয়ে পড়া হয়েছে। সব দাগ ভালো করে মিলিয়ে নিন।';
-  toast(`✓ ${bn(((performance.now()-t0)/1000).toFixed(1))} সেকেন্ডে পড়া হয়েছে।${rd.fb?' ⚠ বিকল্প মডেল ব্যবহার হয়েছে।':''} যাচাই করে সংরক্ষণ করুন।`,'ok');
+  if(!Object.keys(sel).length)throw Error(T`উত্তর শনাক্ত হয়নি। সোজা ও পরিষ্কার ছবি দিন।`);
+  ui.pending={roll,set:ui.set,sel,model:rd.model,fb:rd.fb};showRev(f);$('fbn').classList.toggle('hidden',!rd.fb);$('fbn').textContent=T`⚠ মূল মডেল ব্যস্ত ছিল, তাই `+rd.model+T` দিয়ে পড়া হয়েছে। সব দাগ ভালো করে মিলিয়ে নিন।`;
+  toast(T`✓ ${bn(((performance.now()-t0)/1000).toFixed(1))} সেকেন্ডে পড়া হয়েছে।${rd.fb?T` ⚠ বিকল্প মডেল ব্যবহার হয়েছে।`:''} যাচাই করে সংরক্ষণ করুন।`,'ok');
   if(ui.q[1])askScan(ui.q[1],key.length).catch(()=>{})} // next sheet is read in the background while you verify
  catch(e){toast(e.message,'err')}finally{busy('sgo',0);busy('sre',0);busy('sbest',0)}}
 $('sgo').onclick=()=>scan();$('sre').onclick=()=>scan(true);$('sbest').onclick=()=>scan('best');
 $('ssave').onclick=()=>{const p=ui.pending;if(!p)return;const sel={};document.querySelectorAll('#sgrid input:checked').forEach(x=>(sel[x.dataset.q]??=[]).push(x.value));
  const isNew=!S.results[p.roll];S.results[p.roll]={roll:p.roll,set:p.set,answers:sel,model:p.model,fb:!!p.fb,...calc(p.set,sel)};if(isNew)ui.fresh++;
- const x=S.results[p.roll];ui.pending=null;ui.q.shift();$('srev').classList.add('hidden');save();
- toast(`রোল ${bn(p.roll)}: ${fmt(x.score)}/${bn(x.total)} সংরক্ষিত।`,'ok');$('roll').value=nextRoll(p.roll);renderScan();
+ const x=S.results[p.roll],f0=ui.q.shift();ui.pending=null;if(f0)toImgs(f0).then(a=>imgPut(S.id+':'+p.roll,'data:image/jpeg;base64,'+a[0])).catch(()=>{});$('srev').classList.add('hidden');save();
+ toast(T`রোল ${bn(p.roll)}: ${fmt(x.score)}/${bn(x.total)} সংরক্ষিত।`,'ok');$('roll').value=nextRoll(p.roll);renderScan();
  if(ui.q.length&&$('roll').value)scan()}; // auto-open the next sheet
 
 /* ---------- 4. results ---------- */
-const rowsAoa=()=>Array.from({length:S.count},(_,i)=>{const r=i+1,x=S.results[r];return x?[r,x.set,x.right??'—',x.wrong??'—',x.blank??'—',x.score,x.total,'উপস্থিত']:[r,'—','—','—','—','অনুপস্থিত','—','অনুপস্থিত']});
+const rowsAoa=()=>Array.from({length:S.count},(_,i)=>{const r=i+1,x=S.results[r];return x?[r,sn(x.set),x.right??'—',x.wrong??'—',x.blank??'—',x.score,x.total,T`উপস্থিত`]:[r,'—','—','—','—',T`অনুপস্থিত`,'—',T`অনুপস্থিত`]});
 function renderRes(){const rs=Object.values(S.results),n=rs.length,avg=n?rs.reduce((a,x)=>a+x.score,0)/n:0,mx=n?Math.max(...rs.map(x=>x.score)):0;
- $('rsum').innerHTML=`<p><b>${esc(S.name)}</b> · শ্রেণি ${esc(S.cls)} · ${esc(S.subject)}</p><p class="help">স্ক্যান ${bn(n)}/${bn(S.count)} জন · গড় ${fmt(Math.round(avg*100)/100)} · সর্বোচ্চ ${fmt(mx)}</p><p class="help">মার্কিং: ${ruleTxt(S.neg,S.rule)}</p>${rs.some(x=>x.fb)?'<p class="help">⚠ = বিকল্প মডেলে পড়া হয়েছে, আবার মিলিয়ে নিন।</p>':''}`+(ui.fresh?`<div class="note">নতুন ${bn(ui.fresh)}টি ফল যোগ হয়েছে। আপডেট রিপোর্ট পেতে PDF বা Excel আবার নামান।</div>`:'');
+ $('rsum').innerHTML=`<p><b>${esc(S.name)}</b> · ${T('শ্রেণি ')}${esc(S.cls)} · ${esc(S.subject)}</p><p class="help">${T('স্ক্যান ')}${bn(n)}/${bn(S.count)} ${T('জন · গড় ')}${fmt(Math.round(avg*100)/100)} · ${T('সর্বোচ্চ ')}${fmt(mx)}</p><p class="help">${T('মার্কিং: ')}${ruleTxt(S.neg,S.rule)}</p>${adjNote()?'<p class="help">'+T('সমন্বয়:')+' '+adjNote()+'</p>':''}${rs.some(x=>x.fb)?'<p class="help">⚠ = '+T('বিকল্প মডেলে পড়া হয়েছে, আবার মিলিয়ে নিন।')+'</p>':''}`+(ui.fresh?`<div class="note">${T('নতুন ')}${bn(ui.fresh)}${T('টি ফল যোগ হয়েছে। আপডেট রিপোর্ট পেতে PDF বা Excel আবার নামান।')}</div>`:'');
  [...$('rneg').options].forEach(o=>{o.selected=Math.abs(+o.value-(S.neg||0))<1e-6});
- $('rt').innerHTML=`<thead><tr><th>রোল</th><th>সেট</th><th>নম্বর</th>${S.neg?'<th>সঠিক/ভুল</th>':''}<th></th></tr></thead><tbody>`+Array.from({length:S.count},(_,i)=>{const r=i+1,x=S.results[r];
-  return x?`<tr><td>${bn(r)}${x.fb?' ⚠':''}</td><td>${esc(x.set)}</td><td>${fmt(x.score)}/${bn(x.total)}</td>${S.neg?`<td>${x.right==null?'—':bn(x.right)+'/'+bn(x.wrong)}</td>`:''}<td><button class="sm" data-e="${r}" aria-label="নম্বর বদলান">✎</button><button class="sm" data-x="${r}" aria-label="মুছুন">🗑</button></td></tr>`:`<tr><td>${bn(r)}</td><td>—</td><td class="ab">অনুপস্থিত</td>${S.neg?'<td></td>':''}<td></td></tr>`}).join('')+'</tbody>'}
-$('rt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.e||b.dataset.x,x=S.results[r];if(!x)return;
- if(b.dataset.x){if(confirm(`রোল ${bn(r)}-এর ফল মুছবেন?`)){delete S.results[r];save();renderRes()}return}
- const v=prompt(`রোল ${bn(r)}: প্রাপ্ত নম্বর (মোট ${x.total})`,x.score);if(v===null)return;const n=Number(v);
- if(!Number.isFinite(n)||n<-x.total||n>x.total)return toast(`${bn(-x.total)} থেকে ${bn(x.total)}-এর মধ্যে দিন।`,'err');x.score=n;save();renderRes()};
-$('extb').onclick=()=>{const n=+$('ext').value;if(!Number.isInteger(n)||n<=S.count||n>500)return toast(`বর্তমান ${bn(S.count)}-এর চেয়ে বড় (সর্বোচ্চ ৫০০) রোল দিন।`,'err');
- S.count=n;$('ext').value='';save();renderRes();toast('রোল সীমা বাড়ানো হয়েছে। আগের ফল অক্ষত আছে।','ok')};
-$('xl').onclick=async()=>{try{await lib('xlsx');const ws=XLSX.utils.aoa_to_sheet([['রোল','সেট','সঠিক','ভুল','ফাঁকা','প্রাপ্ত নম্বর','মোট নম্বর','অবস্থা'],...rowsAoa()]),wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,ws,'ফলাফল');XLSX.writeFile(wb,(S.name||'ফলাফল')+'.xlsx');ui.fresh=0;renderRes()}catch(e){toast(e.message,'err')}};
-$('pdf').onclick=()=>{const w=open('','_blank');if(!w)return toast('এই সাইটের জন্য পপ-আপ অনুমতি দিন।','err');
- const tr=rowsAoa().map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td class="${x[7]==='অনুপস্থিত'?'a':''}">${x[5]}</td><td>${x[6]}</td></tr>`).join('');
- w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(S.name)}</title><style>body{font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;padding:20px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#e8f5ed}.a{color:#c62828;font-weight:700}</style><h2>${esc(S.name)}</h2><p>শ্রেণি ${esc(S.cls)} · ${esc(S.subject)}</p><p>মার্কিং: ${ruleTxt(S.neg,S.rule)}</p><table><thead><tr><th>রোল</th><th>সেট</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>প্রাপ্ত নম্বর</th><th>মোট নম্বর</th></tr></thead><tbody>${tr}</tbody></table><script>onload=()=>print()<\/script>`);
+ $('rt').innerHTML=`<thead><tr><th>${T('রোল')}</th><th>${T('সেট')}</th><th>${T('নম্বর')}</th>${S.neg?'<th>'+T('সঠিক/ভুল')+'</th>':''}<th></th></tr></thead><tbody>`+Array.from({length:S.count},(_,i)=>{const r=i+1,x=S.results[r];
+  return x?`<tr><td>${bn(r)}${x.fb?' ⚠':''}</td><td>${esc(sn(x.set))}</td><td>${fmt(x.score)}/${bn(x.total)}</td>${S.neg?`<td>${x.right==null?'—':bn(x.right)+'/'+bn(x.wrong)}</td>`:''}<td><button class="sm" data-v="${r}" aria-label="${T('দেখুন')}">👁</button><button class="sm" data-e="${r}" aria-label="${T('নম্বর বদলান')}">✎</button><button class="sm" data-x="${r}" aria-label="${T('মুছুন')}">🗑</button></td></tr>`:`<tr><td>${bn(r)}</td><td>—</td><td class="ab">${T('অনুপস্থিত')}</td>${S.neg?'<td></td>':''}<td></td></tr>`}).join('')+'</tbody>';renderQA()}
+$('rt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.v||b.dataset.e||b.dataset.x,x=S.results[r];if(!x)return;if(b.dataset.v)return openView(r);
+ if(b.dataset.x){if(confirm(T`রোল ${bn(r)}-এর ফল মুছবেন?`)){delete S.results[r];imgDel(S.id+':'+r);save();renderRes()}return}
+ const v=prompt(T`রোল ${bn(r)}: প্রাপ্ত নম্বর (মোট ${x.total})`,x.score);if(v===null)return;const n=Number(v);
+ if(!Number.isFinite(n)||n<-x.total||n>x.total)return toast(T`${bn(-x.total)} থেকে ${bn(x.total)}-এর মধ্যে দিন।`,'err');x.score=n;save();renderRes()};
+$('extb').onclick=()=>{const n=+$('ext').value;if(!Number.isInteger(n)||n<=S.count||n>500)return toast(T`বর্তমান ${bn(S.count)}-এর চেয়ে বড় (সর্বোচ্চ ৫০০) রোল দিন।`,'err');
+ S.count=n;$('ext').value='';save();renderRes();toast(T`রোল সীমা বাড়ানো হয়েছে। আগের ফল অক্ষত আছে।`,'ok')};
+$('xl').onclick=async()=>{try{await lib('xlsx');const ws=XLSX.utils.aoa_to_sheet([[T`রোল`,T`সেট`,T`সঠিক`,T`ভুল`,T`ফাঁকা`,T`প্রাপ্ত নম্বর`,T`মোট নম্বর`,T`অবস্থা`],...rowsAoa()]),wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,T`ফলাফল`);XLSX.writeFile(wb,(S.name||T`ফলাফল`)+'.xlsx');ui.fresh=0;renderRes()}catch(e){toast(e.message,'err')}};
+$('pdf').onclick=()=>{const w=open('','_blank');if(!w)return toast(T`এই সাইটের জন্য পপ-আপ অনুমতি দিন।`,'err');
+ const tr=rowsAoa().map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td class="${x[7]===T`অনুপস্থিত`?'a':''}">${x[5]}</td><td>${x[6]}</td></tr>`).join('');
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(S.name)}</title><style>body{font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;padding:20px}h2,p{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#e8f5ed}.a{color:#c62828;font-weight:700}</style><h2>${esc(S.name)}</h2><p>${T('শ্রেণি ')}${esc(S.cls)} · ${esc(S.subject)}</p><p>${T('মার্কিং: ')}${ruleTxt(S.neg,S.rule)}</p>${adjNote()?'<p>'+T('সমন্বয়:')+' '+esc(adjNote())+'</p>':''}<table><thead><tr><th>${T('রোল')}</th><th>${T('সেট')}</th><th>${T('সঠিক')}</th><th>${T('ভুল')}</th><th>${T('ফাঁকা')}</th><th>${T('প্রাপ্ত নম্বর')}</th><th>${T('মোট নম্বর')}</th></tr></thead><tbody>${tr}</tbody></table><script>onload=()=>print()<\/script>`);
  w.document.close();ui.fresh=0;renderRes()};
+
+/* ---------- question analysis + mark adjustment ---------- */
+const adjNote=()=>Object.entries(S.adj||{}).map(([set,m])=>{const f=Object.keys(m).filter(q=>m[q]==='free').map(bn),d=Object.keys(m).filter(q=>m[q]==='drop').map(bn);
+ return f.length||d.length?(S.sets.length>1?T('সেট')+' '+sn(set)+': ':'')+(f.length?T('সবাইকে নম্বর')+' '+f.join(', ')+'. ':'')+(d.length?T('বাতিল')+' '+d.join(', ')+'.':''):''}).filter(Boolean).join(' ').trim();
+function qStats(set){const k=S.keys[set],rs=Object.values(S.results).filter(x=>x.set===set&&x.answers),ad=(S.adj||{})[set]||{};
+ return{n:rs.length,rows:k.map((c,i)=>{const q=i+1,o={A:0,B:0,C:0,D:0};let r=0,b=0;
+  rs.forEach(x=>{const ch=x.answers[q]||[];if(!ch.length)b++;else{ch.forEach(l=>{if(o[l]!=null)o[l]++});if(isRight(ch,c))r++}});
+  return{q,c,o,r,b,pct:rs.length?Math.round(r*100/rs.length):0,adj:ad[q]||''}})}}
+function renderQA(){const sets=S.sets.filter(x=>S.keys[x]),box=$('qa');if(!sets.length){box.classList.add('hidden');return}
+ if(!sets.includes(ui.qs))ui.qs=sets.includes(ui.set)?ui.set:sets[0];
+ const sel=$('qaset');sel.classList.toggle('hidden',sets.length<2);sel.innerHTML=sets.map(x=>`<option value="${esc(x)}"${x===ui.qs?' selected':''}>${T('সেট')} ${esc(sn(x))}</option>`).join('');$('qsort').value=ui.qsort||'q';
+ const d=qStats(ui.qs),L=['A','B','C','D'],few=d.n<5;
+ const sus=few?[]:d.rows.filter(x=>!x.adj&&x.pct<30&&Math.max(...L.filter(l=>l!==x.c).map(l=>x.o[l]))>=d.n/2).map(x=>x.q);
+ const hard=few?[]:d.rows.filter(x=>!x.adj&&x.pct<30&&!sus.includes(x.q)).map(x=>x.q);
+ $('qwarn').innerHTML=few?`<p class="help">${T('বিশ্লেষণের জন্য অন্তত ৫টি ফল দরকার।')}</p>`:(sus.length?`<div class="note">⚠ ${T('প্রশ্ন')} ${sus.map(bn).join(', ')}: ${T('বেশিরভাগ শিক্ষার্থী একই ভুল অপশনে দাগ দিয়েছে। উত্তরমালা ভুল হতে পারে, আবার মিলিয়ে নিন।')}</div>`:'')+(hard.length?`<div class="note">${T('কঠিন প্রশ্ন (৩০%-এর কম সঠিক):')} ${hard.map(bn).join(', ')}</div>`:'');
+ const list=d.rows.slice();if(ui.qsort==='hard')list.sort((a,b)=>a.pct-b.pct||a.q-b.q);
+ $('qt').innerHTML=`<thead><tr><th>${T('প্রশ্ন')}</th><th>${T('উত্তর')}</th><th>%</th><th>A</th><th>B</th><th>C</th><th>D</th><th>${T('ফাঁকা')}</th><th></th></tr></thead><tbody>`+list.map(x=>`<tr${x.adj?' style="opacity:.6"':''}><td>${bn(x.q)}${sus.includes(x.q)?' ⚠':''}</td><td><b>${x.c}</b></td><td>${bn(x.pct)}%</td>${L.map(l=>`<td${l===x.c?' class="qk"':''}>${bn(x.o[l])}</td>`).join('')}<td>${bn(x.b)}</td><td><select data-q="${x.q}">${[['','স্বাভাবিক'],['free','সবাইকে নম্বর'],['drop','প্রশ্ন বাতিল']].map(([v,t])=>`<option value="${v}"${v===x.adj?' selected':''}>${T(t)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>'}
+$('qsort').onchange=()=>{ui.qsort=$('qsort').value;renderQA()};$('qaset').onchange=()=>{ui.qs=$('qaset').value;renderQA()};
+$('qt').onchange=e=>{const sl=e.target.closest('select[data-q]');if(!sl)return;const ad=((S.adj??={})[ui.qs]??={});if(sl.value)ad[sl.dataset.q]=sl.value;else delete ad[sl.dataset.q];
+ recalcAll();save();renderRes();toast(T`প্রশ্ন ${bn(sl.dataset.q)}-এর সমন্বয় প্রয়োগ হয়েছে, সব ফল আবার হিসাব হয়েছে।`,'ok')};
+
+/* ---------- sheet images (IndexedDB) + preview ---------- */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('sohoj_omr_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const imgPut=async(k,v)=>{try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('i','readwrite');t.objectStore('i').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(_){}};
+const imgGet=async k=>{try{const d=await idb();return await new Promise((ok,no)=>{const q=d.transaction('i').objectStore('i').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}catch(_){return null}};
+const imgDel=async k=>{try{const d=await idb();d.transaction('i','readwrite').objectStore('i').delete(k)}catch(_){}};
+const FONT='system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif';
+function drawProcessed(r){const x=S.results[r],k=S.keys[x.set],A=x.answers;
+ if(!k||!A){const p=document.createElement('p');p.className='note';p.textContent=T`এই ফলের উত্তর-তথ্য সংরক্ষিত নেই।`;return p}
+ const n=k.length,R=25,cols=Math.ceil(n/R),CW=180,RH=32,W=24+cols*CW,H=90+Math.min(n,R)*RH,z=2,cv=document.createElement('canvas');
+ cv.width=W*z;cv.height=H*z;cv.style.width=W+'px';const g=cv.getContext('2d');g.scale(z,z);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.textAlign='left';g.fillStyle='#111';g.font='700 16px '+FONT;g.fillText(T`${S.name} · শ্রেণি ${S.cls} · ${S.subject}`,12,24);
+ g.fillStyle='#c62828';g.font='600 14px '+FONT;g.fillText(`Roll=${r}  SET=${sn(x.set)}  Right=${x.right??'-'}  Wrong=${x.wrong??'-'}  Blank=${x.blank??'-'}  Score=${x.score}/${x.total}`,12,50);if(adjNote()){g.fillStyle='#c27a00';g.font='600 12px '+FONT;g.fillText(T('সমন্বয়:')+' '+adjNote(),12,70)}
+ k.forEach((key,i)=>{const q=i+1,X=12+Math.floor(i/R)*CW,Y=84+(i%R)*RH,ch=A[q]||[],ad=((S.adj||{})[x.set]||{})[q];
+  g.textAlign='right';g.fillStyle=ad?'#c27a00':'#111';g.font='600 13px '+FONT;g.fillText(String(q).padStart(2,'0'),X+22,Y+5);
+  ['A','B','C','D'].forEach((o,j)=>{const cx=X+46+j*34,m=ad!=='drop'&&ch.includes(o),ok=ad!=='drop'&&o===key;
+   g.beginPath();g.arc(cx,Y,11,0,7);if(m){g.fillStyle=ok?'#176b45':'#c62828';g.fill()}
+   g.lineWidth=ok&&!m?3:1.5;g.strokeStyle=ok?'#22a447':m?'#c62828':'#aaa';g.stroke();
+   g.fillStyle=m?'#fff':'#777';g.font='600 11px '+FONT;g.textAlign='center';g.fillText(o,cx,Y+4)});if(ad==='drop'){g.strokeStyle='#c27a00';g.lineWidth=2;g.beginPath();g.moveTo(X+8,Y);g.lineTo(X+160,Y);g.stroke()}});
+ return cv}
+let vr=0,vmode='p';
+const rolls=()=>Object.keys(S.results).map(Number).sort((a,b)=>a-b);
+async function openView(r,mode){const x=S.results[+r];if(!x)return;vr=+r;if(mode)vmode=mode;const my=vr;
+ $('vw').classList.remove('hidden');$('vt').textContent=T`রোল ${bn(vr)} · সেট ${sn(x.set)} · ${fmt(x.score)}/${bn(x.total)}`;
+ $('vo').className='btn sm'+(vmode==='o'?'':' alt');$('vp').className='btn sm'+(vmode==='p'?'':' alt');
+ const box=$('vc');box.innerHTML='';
+ if(vmode==='p')box.appendChild(drawProcessed(vr));
+ else{const u=await imgGet(S.id+':'+vr);if(my!==vr)return;if(u){const im=new Image();im.alt='OMR Sheet';im.src=u;box.appendChild(im)}
+  else{const p=document.createElement('p');p.className='note';p.textContent=T`এই রোলের OMR ছবি সংরক্ষিত নেই। শুধু এই আপডেটের পরে স্ক্যান করা শিটের ছবি এই ডিভাইসে থাকে।`;box.appendChild(p)}}}
+$('vo').onclick=()=>openView(vr,'o');$('vp').onclick=()=>openView(vr,'p');$('vx').onclick=()=>$('vw').classList.add('hidden');
+$('vprev').onclick=()=>{const l=rolls(),i=l.indexOf(vr);if(i>0)openView(l[i-1])};
+$('vnext').onclick=()=>{const l=rolls(),i=l.indexOf(vr);if(i>=0&&i<l.length-1)openView(l[i+1])};
+$('vdl').onclick=async()=>{let u;if(vmode==='p'){const cv=$('vc').querySelector('canvas');u=cv&&cv.toDataURL('image/png')}else u=await imgGet(S.id+':'+vr);
+ if(!u)return toast(T`ডাউনলোডের মতো ছবি নেই।`,'err');const a=document.createElement('a');a.href=u;a.download=`${S.name}-roll${vr}-${vmode==='p'?'processed.png':'sheet.jpg'}`;a.click()};
 
 /* ---------- drawer: settings + history ---------- */
 const openDr=()=>{$('bd').classList.remove('hidden');$('dr').classList.add('open');$('dr').setAttribute('aria-hidden','false');renderHist()};
 const closeDr=()=>{$('bd').classList.add('hidden');$('dr').classList.remove('open');$('dr').setAttribute('aria-hidden','true')};
 $('menuBtn').onclick=openDr;$('dx').onclick=closeDr;$('bd').onclick=closeDr;
-$('md').innerHTML=MODELS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('md').value=curModel();$('md').onchange=()=>{ls.set(MODEL,$('md').value);toast('মডেল বদলানো হয়েছে।','ok')};
-$('enh').checked=ls.get('sohoj_omr_enh','1')==='1';$('enh').onchange=()=>{ls.set('sohoj_omr_enh',$('enh').checked?'1':'0');imc=new WeakMap();rdc=new WeakMap();toast('ছবি এনহান্স '+($('enh').checked?'চালু':'বন্ধ'),'ok')};
-$('fb').checked=fbOn();$('fb').onchange=()=>{ls.set('sohoj_omr_fb',$('fb').checked?'1':'0');toast('অটো ফলব্যাক '+($('fb').checked?'চালু':'বন্ধ'),'ok')};
+$('md').innerHTML=MODELS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');$('md').value=curModel();$('md').onchange=()=>{ls.set(MODEL,$('md').value);toast(T`মডেল বদলানো হয়েছে।`,'ok')};
+$('enh').checked=ls.get('sohoj_omr_enh','1')==='1';$('enh').onchange=()=>{ls.set('sohoj_omr_enh',$('enh').checked?'1':'0');imc=new WeakMap();rdc=new WeakMap();toast(T`ছবি এনহান্স `+($('enh').checked?T`চালু`:T`বন্ধ`),'ok')};
+$('fb').checked=fbOn();$('fb').onchange=()=>{ls.set('sohoj_omr_fb',$('fb').checked?'1':'0');toast(T`অটো ফলব্যাক `+($('fb').checked?T`চালু`:T`বন্ধ`),'ok')};
 const setKey=k=>{ls.set(KEY,k);boot();if(S)go(ui.step)};
-$('gs').onclick=()=>{const k=$('gk').value.trim();if(!k)return toast('API Key লিখুন।','err');$('gk').value='';setKey(k);go('exam');toast('Key সংরক্ষিত হয়েছে।','ok')};
-$('sk').onclick=()=>{const k=$('nk').value.trim();if(!k)return toast('নতুন Key লিখুন।','err');$('nk').value='';setKey(k);toast('Key সংরক্ষিত হয়েছে।','ok')};
-$('dk').onclick=()=>{if(!confirm('এই ব্রাউজার থেকে API Key মুছে ফেলবেন?'))return;ls.del(KEY);boot();closeDr();toast('Key মুছে ফেলা হয়েছে।')};
-$('tk').onclick=async()=>{busy('tk',1);try{await gem('Reply with the single word OK',[]);toast('✓ Key ঠিক আছে।','ok')}catch(e){toast(e.message,'err')}busy('tk',0)};
+$('gs').onclick=()=>{const k=$('gk').value.trim();if(!k)return toast(T`API Key লিখুন।`,'err');$('gk').value='';setKey(k);go('exam');toast(T`Key সংরক্ষিত হয়েছে।`,'ok')};
+$('sk').onclick=()=>{const k=$('nk').value.trim();if(!k)return toast(T`নতুন Key লিখুন।`,'err');$('nk').value='';setKey(k);toast(T`Key সংরক্ষিত হয়েছে।`,'ok')};
+$('dk').onclick=()=>{if(!confirm(T`এই ব্রাউজার থেকে API Key মুছে ফেলবেন?`))return;ls.del(KEY);boot();closeDr();toast(T`Key মুছে ফেলা হয়েছে।`)};
+$('tk').onclick=async()=>{busy('tk',1);try{await gem('Reply with the single word OK',[]);toast(T`✓ Key ঠিক আছে।`,'ok')}catch(e){toast(e.message,'err')}busy('tk',0)};
 function renderHist(){const q=$('hs').value.trim().toLowerCase();
  const l=hist().filter(x=>{const e=norm(x);return[e.name,e.cls,e.subject].some(v=>String(v||'').toLowerCase().includes(q))});
- $('hl').innerHTML=l.length?l.map(x=>{const e=norm(x);return `<div class="hi"><b>${esc(e.name)}</b><small>শ্রেণি ${esc(e.cls)} · ${esc(e.subject)} · স্ক্যান ${bn(Object.keys(e.results).length)}/${bn(e.count)}</small><div class="row"><button class="btn sm" data-o="${esc(x.id)}">খুলুন</button><button class="btn red sm" data-d="${esc(x.id)}">মুছুন</button></div></div>`}).join(''):'<p class="help">কোনো পরীক্ষা পাওয়া যায়নি।</p>'}
+ $('hl').innerHTML=l.length?l.map(x=>{const e=norm(x);return `<div class="hi"><b>${esc(e.name)}</b><small>${T('শ্রেণি ')}${esc(e.cls)} · ${esc(e.subject)} · ${T('স্ক্যান ')}${bn(Object.keys(e.results).length)}/${bn(e.count)}</small><div class="row"><button class="btn sm" data-o="${esc(x.id)}">${T('খুলুন')}</button><button class="btn red sm" data-d="${esc(x.id)}">${T('মুছুন')}</button></div></div>`}).join(''):'<p class="help">'+T('কোনো পরীক্ষা পাওয়া যায়নি।')+'</p>'}
 $('hs').oninput=renderHist;
 $('hl').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
- if(o){const r=hist().find(x=>x.id===o.dataset.o);if(!r)return;S=norm(r);ui.set=S.sets[0];ui.kf={};ui.q=[];ui.pending=null;ui.fresh=0;$('roll').value='';$('srev').classList.add('hidden');closeDr();go('res');toast('“'+S.name+'” খোলা হয়েছে। আগের ফল অক্ষত আছে।','ok')}
- if(d){if(!confirm('এই পরীক্ষার সব ফল মুছে যাবে। নিশ্চিত?'))return;ls.set(HK,JSON.stringify(hist().filter(x=>x.id!==d.dataset.d)));if(S&&S.id===d.dataset.d){S=null;go('exam')}renderHist()}};
+ if(o){const r=hist().find(x=>x.id===o.dataset.o);if(!r)return;S=norm(r);ui.set=S.sets[0];ui.kf={};ui.q=[];ui.pending=null;ui.fresh=0;$('roll').value='';$('srev').classList.add('hidden');closeDr();go('res');toast('“'+S.name+T`” খোলা হয়েছে। আগের ফল অক্ষত আছে।`,'ok')}
+ if(d){if(!confirm(T`এই পরীক্ষার সব ফল মুছে যাবে। নিশ্চিত?`))return;const rec=hist().find(x=>x.id===d.dataset.d);if(rec)Object.keys(norm(rec).results).forEach(k=>imgDel(d.dataset.d+':'+k));ls.set(HK,JSON.stringify(hist().filter(x=>x.id!==d.dataset.d)));if(S&&S.id===d.dataset.d){S=null;go('exam')}renderHist()}};
 $('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(hist())],{type:'application/json'}));a.download='sohoj-omr-backup.json';a.click()};
 $('bi').onchange=async e=>{try{const l=JSON.parse(await e.target.files[0].text()),cur=hist(),ids=new Set(cur.map(x=>x.id));if(!Array.isArray(l))throw 0;
- ls.set(HK,JSON.stringify([...cur,...l.filter(x=>x&&x.id&&!ids.has(x.id))]));renderHist();toast('ব্যাকআপ যোগ হয়েছে।','ok')}catch(_){toast('ব্যাকআপ ফাইলটি ঠিক নয়।','err')}e.target.value=''};
+ ls.set(HK,JSON.stringify([...cur,...l.filter(x=>x&&x.id&&!ids.has(x.id))]));renderHist();toast(T`ব্যাকআপ যোগ হয়েছে।`,'ok')}catch(_){toast(T`ব্যাকআপ ফাইলটি ঠিক নয়।`,'err')}e.target.value=''};
 
-boot();go('exam');
+/* ---------- developer badge: change these 4 values ---------- */
+const DEV={name:'Sayed',photo:'sayed.jpg',site:'https://sarkersayed.pages.dev',bio:T`আমি N M Abu Sayed Sarker, ঢাকার একজন শিক্ষার্থী। শখের বশে ছোট ছোট ওয়েব টুল বানাই, যা দৈনন্দিন সমস্যার সহজ সমাধান দেয়। অনলাইন কমিউনিটি সামলাই, শিক্ষার্থীদের অনুপ্রেরণা নিয়ে কথা বলি, আর মাঝে মাঝে কবিতা-গল্প লিখি। শিক্ষকদের কাজ সহজ করতে বানিয়েছি এই OMR স্ক্যানার।`};
+(()=>{const av=$('dav'),pop=$('dpop'),tog=o=>{pop.classList.toggle('hidden',!o);av.setAttribute('aria-expanded',o)};
+ $('dname').textContent=DEV.name;$('dname').href=DEV.site;$('dlink').href=DEV.site;$('dlink').textContent=T`পোর্টফোলিও দেখুন →`;$('dbio').textContent=DEV.bio;
+ av.textContent=DEV.name[0].toUpperCase();const im=new Image();im.alt=DEV.name;im.onload=()=>{av.textContent='';av.appendChild(im)};im.src=DEV.photo; // photo missing → first letter stays
+ av.onclick=e=>{e.stopPropagation();tog(pop.classList.contains('hidden'))};$('ddx').onclick=()=>tog(false);
+ document.addEventListener('click',e=>{if(!pop.contains(e.target))tog(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)})})();
+/* ---------- language ---------- */
+(()=>{document.documentElement.lang=LANG;const b=$('langBtn');b.textContent=LANG==='en'?'বাং':'EN';
+ b.onclick=()=>{if(ui.q.length&&!confirm('ছবির তালিকা মুছে যাবে / The queued images will be cleared. Continue?'))return;
+  ls.set(LK,LANG==='en'?'bn':'en');try{if(S)sessionStorage.setItem('sohoj_resume',JSON.stringify([S.id,ui.step,ui.set]))}catch(_){}location.reload()};
+ if(LANG!=='en')return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{if(n.parentNode.nodeName!=='SCRIPT'&&/[\u0980-\u09FF]/.test(n.nodeValue))n.nodeValue=T(n.nodeValue)});
+ document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[\u0980-\u09FF]/.test(v))e.setAttribute(a,T(v))}))})();
+let st0='exam';try{const r=JSON.parse(sessionStorage.getItem('sohoj_resume')||'null');sessionStorage.removeItem('sohoj_resume');
+ if(r){const rec=hist().find(x=>x.id===r[0]);if(rec){S=norm(rec);ui.set=S.sets.includes(r[2])?r[2]:S.sets[0];st0=r[1]}}}catch(_){}
+boot();go(st0);
 </script>
 </body>
 </html>
