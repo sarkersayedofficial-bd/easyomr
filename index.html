@@ -75,9 +75,139 @@ input:focus,select:focus,button:focus-visible{outline:3px solid #23a36a55;outlin
 #toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;max-width:620px;margin:auto;padding:12px 14px;border-radius:13px;background:#1b2b22;color:#fff;font-size:14px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
 #toast.show{opacity:1;transform:none}#toast.err{background:#a62323}#toast.ok{background:#176b45}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+ /* ---------- Easy OMR Animated Splash Screen ---------- */
+#omrSplash{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#0b3021,#145b3b 55%,#168451);
+  color:#fff;
+  transition:opacity .45s ease,visibility .45s ease;
+}
+#omrSplash.omr-splash-hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.omr-splash-content{
+  width:min(300px,85vw);
+  text-align:center;
+}
+.omr-splash-logo{
+  width:104px;
+  height:118px;
+  margin:0 auto 24px;
+  position:relative;
+  background:#f4fff7;
+  border-radius:16px;
+  padding:13px;
+  box-shadow:0 14px 40px #001c104d;
+  overflow:hidden;
+}
+.omr-splash-paper{
+  width:100%;
+  height:100%;
+  border:2px solid #176b45;
+  border-radius:7px;
+  padding:10px 7px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px 5px;
+}
+.omr-splash-paper span{
+  width:11px;
+  height:11px;
+  border:2px solid #176b45;
+  border-radius:50%;
+  justify-self:center;
+}
+.omr-splash-paper span.filled{
+  background:#176b45;
+}
+.omr-splash-beam{
+  position:absolute;
+  left:5px;
+  right:5px;
+  height:3px;
+  background:#35e995;
+  box-shadow:0 0 12px 4px #35e99599;
+  top:12px;
+  animation:omrScan 1.35s ease-in-out infinite alternate;
+}
+@keyframes omrScan{
+  from{top:12px}
+  to{top:100px}
+}
+.omr-splash-title{
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:.4px;
+  margin:0;
+}
+.omr-splash-sub{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#bcebd0;
+  font-weight:800;
+  margin-top:4px;
+}
+.omr-splash-loading{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  margin:25px 0 10px;
+}
+.omr-splash-loading span{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#75e8ad;
+  animation:omrDot .8s infinite alternate;
+}
+.omr-splash-loading span:nth-child(2){animation-delay:.2s}
+.omr-splash-loading span:nth-child(3){animation-delay:.4s}
+@keyframes omrDot{
+  from{opacity:.3;transform:translateY(0)}
+  to{opacity:1;transform:translateY(-5px)}
+}
+.omr-splash-caption{
+  font-size:12px;
+  color:#c8ead7;
+}
+@media(prefers-reduced-motion:reduce){
+  #omrSplash *{animation:none!important}
+  #omrSplash{transition:none}
+}
 </style>
 </head>
 <body>
+ <!-- Easy OMR Animated Splash Screen -->
+<div id="omrSplash" role="status" aria-label="Easy OMR loading">
+  <div class="omr-splash-content">
+
+    <div class="omr-splash-logo">
+      <div class="omr-splash-paper">
+        <span class="filled"></span><span></span><span></span><span></span>
+        <span></span><span class="filled"></span><span></span><span></span>
+        <span></span><span></span><span class="filled"></span><span></span>
+        <span></span><span></span><span></span><span class="filled"></span>
+      </div>
+      <div class="omr-splash-beam"></div>
+    </div>
+
+    <h1 class="omr-splash-title">Easy OMR</h1>
+    <div class="omr-splash-sub">SMART OMR SCANNER</div>
+
+    <div class="omr-splash-loading">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="omr-splash-caption">Preparing your workspace...</div>
+  </div>
+</div>
 <header>
  <button class="ic" id="menuBtn" aria-label="মেনু খুলুন"><span data-ic="menu"></span></button>
  <div><h1>Easy OMR Scanner</h1><p>উত্তরমালা · AI স্ক্যান · ফলাফল · PDF ও Excel</p></div>
@@ -877,6 +1007,35 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+</script>
+ <script>
+/* ---------- Easy OMR Splash Controller ---------- */
+(function(){
+  const splash = document.getElementById('omrSplash');
+  if(!splash) return;
+
+  const startTime = Date.now();
+  let closed = false;
+
+  function closeSplash(){
+    if(closed) return;
+    closed = true;
+
+    splash.classList.add('omr-splash-hide');
+
+    setTimeout(function(){
+      splash.remove();
+    }, 500);
+  }
+
+  window.addEventListener('load', function(){
+    const remaining = Math.max(0, 1400 - (Date.now() - startTime));
+    setTimeout(closeSplash, remaining);
+  });
+
+  // Fallback: never block the app indefinitely
+  setTimeout(closeSplash, 6000);
+})();
 </script>
 </body>
 </html>
