@@ -1,9 +1,8 @@
-
 {
   "id": "./",
   "name": "Easy OMR Scanner",
   "short_name": "Easy OMR",
-  "description": "AI-powered OMR scanner for teachers",
+  "description": "AI-powered OMR scanner for teachers. Scan answer sheets with Gemini, generate printable OMR, and export results.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
