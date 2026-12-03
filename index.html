@@ -863,17 +863,16 @@ $('salign').onclick=async()=>{
  }catch(e){toast(e.message||'Align failed','err')}
  finally{busy('salign',0);busy('srotL',0);busy('srotR',0)}};
 
-/* ---------- PWA: manifest + robust service worker (caches app + CDNs) ---------- */
-(()=>{
- try{
- // Easy OMR PWA Setup
+/* ---------- PWA Service Worker Registration ---------- */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', {
       scope: './'
-    }).then(reg => {
+    })
+    .then(reg => {
       console.log('Easy OMR Service Worker registered:', reg.scope);
-    }).catch(error => {
+    })
+    .catch(error => {
       console.error('Service Worker registration failed:', error);
     });
   });
